@@ -170,3 +170,7 @@ npm run dev:backend     # Next.js API on :3000
 npm run dev:frontend    # Angular on :4200
 npm run build           # production builds for both
 ```
+
+## License
+
+MIT — see [LICENSE](LICENSE).
