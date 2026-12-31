@@ -115,6 +115,40 @@ backend/                   Next.js API-only
 docker-compose.yml         local MongoDB
 ```
 
+## Architecture
+
+Layered architecture with separation of concerns: each layer has one job,
+and requests flow in one direction — route handlers → services → models.
+
+```
+backend/src/
+  app/api/auth/   thin route handlers — parse + validate input (zod),
+                  call a service, shape the JSON response. No business
+                  rules here.
+  lib/            services + cross-cutting helpers, one responsibility
+                  each: auth-service (register/login/OTP/reset rules),
+                  tokens (JWT + refresh rotation), otp, mailer,
+                  validation, errors, cors, db, env
+  models/         Mongoose models only: User, Otp, RefreshToken
+
+frontend/src/app/
+  core/auth/      auth service (single place that talks to the API),
+                  route guard, HTTP interceptor (refresh-on-401), models
+  pages/          one standalone component per page; pages never call
+                  the API directly — everything goes through AuthService
+```
+
+That layering is what makes the template reusable: business rules live in
+`auth-service` and the `lib/` helpers, so swapping the email provider,
+password policy, or token lifetimes touches one file each instead of every
+route. Per-app differences are configuration, not code — `backend/.env`
+plus `frontend/src/environments/` (`apiUrl`, `appName`) — and the UI is
+DRY by design: shared form classes (`.btn-primary`, `.form-input`,
+`.auth-card`) and the Tailwind `@theme` block in `styles.css` restyle every
+page at once. One known gap: there is no built-in IP rate limiting on the
+auth endpoints (OTP attempt limits and cooldowns are built in) — add it at
+your host/proxy before going live, as noted in the security checklist.
+
 ## Customize per app
 
 1. **Rename:** `APP_NAME` in `backend/.env`, `appName` in
