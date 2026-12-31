@@ -140,7 +140,11 @@ docker-compose.yml         local MongoDB
 - **Frontend:** `npm run build:frontend`, host the static output
   (`frontend/dist/frontend/browser`) on any static host / CDN. Set
   `apiUrl` to your backend URL before building. Add SPA fallback routing
-  (all routes → `index.html`) on your host.
+  (all routes → `index.html`) on your host. For Vercel, `vercel.json` at the
+  repo root (and `frontend/vercel.json` if the Vercel Root Directory is set
+  to `frontend`) already sets the correct output directory and SPA rewrite —
+  without it Vercel serves `dist/frontend`, which has no `index.html` at the
+  top level, and every page returns 404.
 - **Backend:** `npm run build:backend`, deploy to Vercel or any Node host.
   Set all env vars there; never commit `.env`.
 - **Cookies/CORS in production:** set `FRONTEND_URL` to the exact frontend

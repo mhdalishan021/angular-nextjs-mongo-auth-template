@@ -1,0 +1,1 @@
+{"$schema":"https://openapi.vercel.sh/vercel.json","buildCommand":"npm run build:frontend","installCommand":"npm --prefix frontend install","outputDirectory":"frontend/dist/frontend/browser","rewrites":[{"destination":"/index.html","source":"/(.*)"}]}
